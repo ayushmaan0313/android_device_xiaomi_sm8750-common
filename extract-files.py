@@ -49,6 +49,13 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    (
+        'vendor/bin/hw/vendor.qti.media.c2@1.0-service',
+        'vendor/bin/hw/vendor.qti.media.c2audio@1.0-service',
+    ): blob_fixup()
+        # The services allocate ComponentStore themselves with the Android 15
+        # size (0x150). The class built from source is 0x160 bytes.
+        .sig_replace('00 2A 80 52 ?? ?? 00 94 E1 23 00 91 F4 03 00 AA', '00 2C 80 52'),
     # AOSP does not ship Xiaomi's ODM audio module configuration. Carry its
     # four-microphone input layout into the extracted vendor configuration so
     # OZO spatial recording can open a genuine four-channel capture stream.
