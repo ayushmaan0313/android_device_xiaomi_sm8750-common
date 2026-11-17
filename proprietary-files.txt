@@ -2124,6 +2124,6 @@ vendor/lib64/vendor.dolby.dms-V1-ndk.so;MAKE_COPY_RULE_ONLY|4ccda8a052f7b47e508c
 vendor/lib64/vendor.dolby.hardware.dms@2.0.so;MAKE_COPY_RULE_ONLY|7ab41d4316cf8c6220282d991fbdb4e28e29967b
 
 # HyperOS 4 additions (new dependencies of OS4.0.7.0 blobs)
-odm/lib64/libdynamicelvss.so|95c4af8c5ac6d7aeaed27437ee33330d23b31c10
+odm/lib64/libdynamicelvss.so|95c4af8c5ac6d7aeaed27437ee33330d23b31c10|d81d98cf09b12ac07bdeb2e0874f6c7e7ae7e592
 vendor/lib64/libmisoundfx_aidl_ext.so|6fa9b26fe6731761051b225e9ae7a476ef08eef1
 vendor/lib64/libprotobuf-cpp-full-21.12.so|260c49da50afcab215e8914e3b28c35f3713bf3e
