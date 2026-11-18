@@ -8,4 +8,5 @@ LOCAL_MODULE_CLASS := ETC
 LOCAL_MODULE_STEM := extphonelib.jar
 LOCAL_SRC_FILES := extphonelib.jar
 LOCAL_MODULE_PATH := $(TARGET_OUT_SYSTEM_EXT)/framework
+LOCAL_OVERRIDES_MODULES := extphonelib
 include $(BUILD_PREBUILT)
