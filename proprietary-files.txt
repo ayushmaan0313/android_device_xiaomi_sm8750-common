@@ -1690,7 +1690,7 @@ vendor/lib64/vendor.qti.hardware.wifidisplaysessionl@1.0-halimpl.so|e331b2131e79
 # Xiaomi MAC address
 vendor/bin/nv_mac|82a65a41127f85066f587d5f5c8797724b6b0bca
 system_ext/lib64/lib-imsvideocodec.so|ddfaa9edb214f62f67e6fe0d0cca9f4209259765
-system_ext/lib64/lib-imsvt.so|4a4e3fedaa9e5a7cf027a21c39f0623c50b9a5e9
+system_ext/lib64/lib-imsvt.so|4a4e3fedaa9e5a7cf027a21c39f0623c50b9a5e9|d71678db7120eb9f4cb950e5d9ad5dd9cd7fc332
 system_ext/lib64/lib-imsvtextutils.so|18768715724d41fb340cada513382997542adca2
 system_ext/lib64/lib-imsvtutils.so|187b2b6acd90aeacd38755696cc4a2fc6790ad9e
 system_ext/lib64/libdiag_system.so|b2ea03eb7d32d223a078dca4610e1e33609d0604

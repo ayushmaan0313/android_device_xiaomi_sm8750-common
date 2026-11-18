@@ -72,6 +72,7 @@ PRODUCT_PACKAGES += \
     libreverbwrapper \
     libvisualizeraidl \
     libaudioutils_shim \
+    libdmabufheap_shim \
     libalsautilsv2.vendor \
     libtinyalsav2.vendor \
     libmediautils_vendor.vendor \
