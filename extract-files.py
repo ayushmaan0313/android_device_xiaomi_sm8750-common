@@ -110,7 +110,8 @@ blob_fixups: blob_fixups_user_type = {
     (
         'system_ext/lib64/libprotobuf-cpp-qccx.so',
     ): blob_fixup()
-        .fix_soname(),
+        .fix_soname()
+        .add_needed('libcxx_shim.so'),
     (
         'vendor/lib64/libapengine.so',
     ): blob_fixup()

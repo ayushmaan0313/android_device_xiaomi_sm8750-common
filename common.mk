@@ -73,6 +73,7 @@ PRODUCT_PACKAGES += \
     libvisualizeraidl \
     libaudioutils_shim \
     libdmabufheap_shim \
+    libcxx_shim \
     libalsautilsv2.vendor \
     libtinyalsav2.vendor \
     libmediautils_vendor.vendor \

@@ -1088,7 +1088,7 @@ system_ext/lib64/libqccfileservice.so|0af84ff74d2b8364ea9ee9898311931f683becc0
 system_ext/lib64/vendor.qti.hardware.qccsyshal@1.0.so|69f1adef16038b43670dba42f441b8fb8b7289c8
 system_ext/lib64/vendor.qti.hardware.qccsyshal@1.1.so|309106b7b0651a27433c7d804c4250883bd8080c
 system_ext/lib64/vendor.qti.hardware.qccsyshal@1.2-halimpl.so|1bb729b2e0f31681bbe959208176455352d5eec2|6361a72013406e5d5b62700138f30d0a5256b296
-system/lib64/libprotobuf-cpp-full-6.33.5.so:system_ext/lib64/libprotobuf-cpp-qccx.so|37cfe1104173ecf11853d9770664fd48ab0fd792|0f049988b708ed141872f9dd0d4735278f0b6ca2
+system/lib64/libprotobuf-cpp-full-6.33.5.so:system_ext/lib64/libprotobuf-cpp-qccx.so|37cfe1104173ecf11853d9770664fd48ab0fd792|d9aa8cec130f0a813df23028ea74241fa206a626
 system_ext/lib64/vendor.qti.hardware.qccsyshal@1.2.so|15276b427610ed8fc9dacc2942e8d6ebac02e0e0
 system_ext/lib64/vendor.qti.hardware.qccvndhal@1.0.so|afecab8dc5fc6c4476ef140a40e25204ea1b4d73
 system_ext/lib64/vendor.qti.qccsyshal_aidl-V1-ndk.so;MODULE_SUFFIX=_system_ext|bb1354984700168a5352bfbd205cf32df66843bc
