@@ -30,4 +30,11 @@
     <!-- Configure wifi tcp buffersizes in the form:
          rmem_min,rmem_def,rmem_max,wmem_min,wmem_def,wmem_max -->
     <string name="config_wifi_tcp_buffers">524288,1048576,16777216,262144,524288,16777216</string>
+
+    <!-- 6 GHz (Wi-Fi 6E/7). Only takes effect where the Wi-Fi firmware's
+         regulatory table enables 6 GHz channels for the current country. -->
+    <bool translatable="false" name="config_wifi6ghzSupport">true</bool>
+    <bool translatable="false" name="config_wifiSoftap6ghzSupported">true</bool>
+    <!-- The chip advertises HE (802.11ax) for AP mode; EHT (802.11be) only for station. -->
+    <bool translatable="false" name="config_wifiSoftapIeee80211axSupported">true</bool>
 </resources>
