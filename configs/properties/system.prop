@@ -53,10 +53,4 @@ persist.vendor.data.iwlan.enable=true
 persist.data.iwlan.enable=true
 persist.vendor.radio.data_con_rprt=1
 persist.vendor.radio.is_wfc_enabled=true
-# AxionOS: doze gestures (Xiaomi sensor hub: dbtap, aod tap, pickup)
-persist.sys.ax_doze_dt2p=true
-persist.sys.ax_doze_tap=true
-persist.sys.ax_doze_pickup=true
 
-# AxionOS: bypass charging (GameSpace), backed by the Lineage charging control HAL
-persist.sys.ax_chg_bypass=true
