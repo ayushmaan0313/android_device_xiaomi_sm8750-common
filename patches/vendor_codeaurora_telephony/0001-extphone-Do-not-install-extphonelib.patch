@@ -1,0 +1,30 @@
+From ed161ff0582113d52fe1a8c912991e741568949a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 18 Nov 2026 19:32:32 +0000
+Subject: [PATCH] extphone: Do not install extphonelib
+
+dada installs the OS4.0.7.0 extphonelib.jar (extphonelib_os4) instead.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HNVbRcFV164ksE7dzpf3kY
+Change-Id: I4dbb97ce2d0acb7dbdd88b6c1446d5100068a26d
+---
+ extphone/Android.bp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/extphone/Android.bp b/extphone/Android.bp
+index 0e2dd51..575f525 100644
+--- a/extphone/Android.bp
++++ b/extphone/Android.bp
+@@ -2,7 +2,7 @@
+ java_library {
+     name: "extphonelib",
+     provides_uses_lib: "com.qti.extphone.extphonelib",
+-    installable: true,
++    installable: false,
+     sdk_version: "system_current",
+     libs: [
+         "framework-annotations-lib",
+-- 
+2.43.0
+

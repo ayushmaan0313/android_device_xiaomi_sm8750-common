@@ -355,7 +355,7 @@ PRODUCT_PACKAGES += \
 
 # Telephony
 PRODUCT_PACKAGES += \
-    extphonelib \
+    extphonelib_os4 \
     extphonelib-product \
     extphonelib.xml \
     extphonelib_product.xml \
