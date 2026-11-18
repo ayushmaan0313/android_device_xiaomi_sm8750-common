@@ -785,8 +785,8 @@ vendor/lib64/libnsptransactionservice.so|a738c153438e80b8439bc15dee46de04eb7b3d8
 vendor/lib64/vendor.qti.hardware.hexlp-V1-ndk.so|a34aa758e3e7fd1efe8871ea63f527d0022a39dd
 
 # IMS
-system_ext/app/ImsDataChannelService/ImsDataChannelService.apk|7c198477a2a1d4b319bc18e142135bb2a0059d69
-system_ext/app/imssettings/imssettings.apk|eb56b92469f76fd9cb7b2fb6540da1136ba8d803
+system_ext/app/ImsDataChannelService/ImsDataChannelService.apk|7c198477a2a1d4b319bc18e142135bb2a0059d69|7ccc503767a9c5103ce9b88c1e945927e63c1c76
+system_ext/app/imssettings/imssettings.apk|eb56b92469f76fd9cb7b2fb6540da1136ba8d803|ce57ddb48b0fe57d1146f80022268841e1530519
 system_ext/etc/permissions/vendor.qti.imsdcservice.xml|b2097ec8d37a61698282df088097d33f5b120f87
 system_ext/etc/permissions/telephony_system-ext_privapp-permissions-qti.xml|278b9c6c07ba466f4f71b89fc97048ae426277b0
 system_ext/etc/sysconfig/qti_telephony_system_packages_config.xml|a5d8054180442381f62d26a7544ffff7d0b19b3c
@@ -803,7 +803,7 @@ system_ext/framework/vendor.qti.ims.rcssip-V1.2-java.jar|d004089d73a74b92320ac72
 system_ext/framework/vendor.qti.ims.rcsuce-V1.0-java.jar|6996c3efb59ceef23b14ab461dcaf1add2ec001b
 system_ext/framework/vendor.qti.ims.rcsuce-V1.1-java.jar|1b3b234175a9a7e97b65912ebae79fec0b313e03
 system_ext/framework/vendor.qti.ims.rcsuce-V1.2-java.jar|60f12bad6865074931bf5ab115412ec172cf43d2
-system_ext/priv-app/ims/ims.apk;REQUIRED=QtiTelephonyCompat|6f364ec730b2d81b393911462a8f338e71f23b13
+system_ext/priv-app/ims/ims.apk;REQUIRED=QtiTelephonyCompat|6f364ec730b2d81b393911462a8f338e71f23b13|b46ba6980f08953f8c274f3ef48b94fcd9f664bd
 vendor/bin/ims-dataservice-daemon|f8ea51c88cd9656315b00cb31d4e54f43d3cb752
 vendor/bin/ims_rtp_daemon|7a2826699962b70d097a30a2ce574b8e9ebd10f3
 vendor/bin/imsdaemon|fb330f92f2fc60ab07d87dfea662cedc5c746ce5
@@ -1065,7 +1065,7 @@ vendor/lib64/libPeripheralStateUtils.so|8841324728b1eaec2714305c34ee0b34f22a755c
 vendor/lib64/libperipheral_client.so|543651f56f2b975c2ff2a36ab0003d9bd163f3fb
 
 # Power-off alarm
-system_ext/app/PowerOffAlarm/PowerOffAlarm.apk|8b2b9ac8f13450f6c46b313303a749be4b840c63
+system_ext/app/PowerOffAlarm/PowerOffAlarm.apk|8b2b9ac8f13450f6c46b313303a749be4b840c63|93b5ae95045f5cbc5ce44d715e2f9d688a0d31e4
 system_ext/framework/vendor.qti.hardware.alarm-V1.0-java.jar|b80151be504971e00800333f37fdeee052354d08
 vendor/bin/hw/vendor.qti.hardware.alarm-service|d5264c87bec9e80a2831b120936cf08f3bab7589
 vendor/bin/power_off_alarm|b99594e1f76a2f86996de60222704fa6ea26017d
@@ -1075,7 +1075,7 @@ vendor/lib64/hw/vendor.qti.hardware.alarm-impl.so|037678518cc9acc9074c978a259beb
 vendor/lib64/vendor.qti.hardware.alarm-V1-ndk.so|041a4abc98e7d9d47acd579c1f058bfbd0826433
 
 # QCC
-system_ext/app/QCC/QCC.apk|ada917ae884792c7c5bba2800abc9e238fa656f4
+system_ext/app/QCC/QCC.apk|ada917ae884792c7c5bba2800abc9e238fa656f4|f2a6cb26fd28129c6319789341e4b56cb427ff55
 system_ext/bin/qccsyshal_aidl-service|3dfb500092aeb765caa4e7a8b30b153abbe0aba6
 system_ext/etc/init/vendor.qti.qccsyshal_aidl-service.rc|b4bd17274eb90f3754bde0a3fa2abe35d276cce7
 system_ext/etc/permissions/com.qti.qcc.vendor_qcc.xml|84fdcd93d53a1b399b9aa765095d47cdb0d872df
@@ -1202,7 +1202,7 @@ vendor/bin/init.qti.write.sh|23980bc0722eea97111cc1fe63ec17eeb1d978df
 vendor/lib64/libsoc_helper.so|871cc6072561cf92f6d9fa3e07488889aa894979
 
 # RIL
-product/app/uimgbaservice/uimgbaservice.apk|bad3baaeddcafd4fbe53b6e5a59cea70358e9503
+product/app/uimgbaservice/uimgbaservice.apk|bad3baaeddcafd4fbe53b6e5a59cea70358e9503|747bfe1117a8612e613c76f4701d9bf9a0d0b24f
 product/etc/permissions/UimGba.xml|03eb0916550720f168c4f66acdc3fc4abf9993ef
 product/etc/permissions/UimGbaManager.xml|b57f4d048d860d27367df0f0feee6cc78991dfe3
 product/etc/permissions/UimService.xml|cb32679d345f98d5b8ec175c5c3429a2e3718882
@@ -1216,8 +1216,8 @@ system_ext/etc/permissions/qti_permissions.xml|e6ff4572352b1a4f91b6b9d7cbb1cad99
 system_ext/framework/vendor.qti.ims.connectionaidlservice-V1-java.jar|10fb9cd8c1266d444279dcc7033fda9343283a7c
 system_ext/framework/vendor.qti.ims.rcssipaidlservice-V1-java.jar|5d56dfa308490fa0f6549d4ea7f1347906d869fd
 system_ext/framework/vendor.qti.ims.rcsuceaidlservice-V1-java.jar|5e269061c245844c8520cd638cca4dcbb2be1f2d
-system_ext/priv-app/qcrilmsgtunnel/qcrilmsgtunnel.apk|4a25c21a6a9f5ab39e750754e186c0562b9a20e0
-system_ext/priv-app/QtiTelephony/QtiTelephony.apk;REQUIRED=QtiTelephonyCompat|1ac49bcc5cb6c5133db66dd51640de631873a0f2
+system_ext/priv-app/qcrilmsgtunnel/qcrilmsgtunnel.apk|4a25c21a6a9f5ab39e750754e186c0562b9a20e0|1e6ec525f1204bffef321f457ecd9f4c40a5994a
+system_ext/priv-app/QtiTelephony/QtiTelephony.apk;REQUIRED=QtiTelephonyCompat|1ac49bcc5cb6c5133db66dd51640de631873a0f2|5db7a35cf040b0269ed0971bf01e451c4b1e5677
 vendor/app/IWlanService/IWlanService.apk|993b7dc38e4114aad1790a3162b58ded79230b99
 vendor/bin/hw/qcrilNrd|82217d34fbee25d845bd4050a494b5815085b9f6
 vendor/bin/ks|2ced22ee099e889863889eec619bc6d62ef29c5e

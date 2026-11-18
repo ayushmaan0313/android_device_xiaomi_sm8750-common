@@ -4,6 +4,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+from functools import partial
+
 import extract_utils.tools
 from extract_utils.fixups_blob import (
     blob_fixup,
@@ -48,7 +50,70 @@ lib_fixups: lib_fixups_user_type = {
     ): lib_fixup_qcc_partition,
 }
 
+
+def lower_min_sdk_impl(max_sdk: int, ctx, file, file_path, *args, **kwargs):
+    """Cap android:minSdkVersion in an APK's binary manifest.
+
+    The OS4.0.7.0 (Android 17) Qualcomm telephony apps declare minSdkVersion 37,
+    so the Android 16 package manager silently skips them at boot.
+    """
+    import shutil
+    import struct
+    import zipfile
+
+    MIN_SDK_ATTR = 0x0101020C
+
+    def patch_axml(data: bytes) -> bytes:
+        buf = bytearray(data)
+        pos = struct.unpack_from('<H', buf, 2)[0]  # skip the XML chunk header
+        res_ids = []
+        changed = 0
+        while pos < len(buf):
+            ctype, hsize, csize = struct.unpack_from('<HHI', buf, pos)
+            if ctype == 0x0180:  # resource map: string index -> resource id
+                res_ids = list(struct.unpack_from(f'<{(csize - hsize) // 4}I', buf, pos + hsize))
+            elif ctype == 0x0102:  # start element
+                ext = pos + hsize
+                attr_start, attr_size, attr_count = struct.unpack_from('<HHH', buf, ext + 8)
+                for i in range(attr_count):
+                    a = ext + attr_start + i * attr_size
+                    name = struct.unpack_from('<I', buf, a + 4)[0]
+                    dtype = buf[a + 15]
+                    value = struct.unpack_from('<I', buf, a + 16)[0]
+                    if (name < len(res_ids) and res_ids[name] == MIN_SDK_ATTR
+                            and dtype in (0x10, 0x11) and value > max_sdk):
+                        struct.pack_into('<I', buf, a + 16, max_sdk)
+                        changed += 1
+            pos += csize
+        if not changed:
+            raise ValueError(f'{file_path}: no minSdkVersion above {max_sdk}')
+        return bytes(buf)
+
+    tmp = file_path + '.minsdk'
+    with zipfile.ZipFile(file_path) as src, zipfile.ZipFile(tmp, 'w') as dst:
+        for info in src.infolist():
+            data = src.read(info.filename)
+            if info.filename == 'AndroidManifest.xml':
+                data = patch_axml(data)
+            dst.writestr(info, data, compress_type=info.compress_type)
+    shutil.move(tmp, file_path)
+
+
+def lower_min_sdk(fixup: blob_fixup, max_sdk: int = 36) -> blob_fixup:
+    return fixup.call(partial(lower_min_sdk_impl, max_sdk), need_tmp_dir=False)
+
+
 blob_fixups: blob_fixups_user_type = {
+    (
+        'system_ext/app/QCC/QCC.apk',
+        'system_ext/app/ImsDataChannelService/ImsDataChannelService.apk',
+        'system_ext/app/imssettings/imssettings.apk',
+        'system_ext/app/PowerOffAlarm/PowerOffAlarm.apk',
+        'system_ext/priv-app/ims/ims.apk',
+        'system_ext/priv-app/qcrilmsgtunnel/qcrilmsgtunnel.apk',
+        'system_ext/priv-app/QtiTelephony/QtiTelephony.apk',
+        'product/app/uimgbaservice/uimgbaservice.apk',
+    ): lower_min_sdk(blob_fixup()),
     'system_ext/lib64/lib-imsvt.so': blob_fixup()
         .add_needed('libdmabufheap_shim.so'),
     (
