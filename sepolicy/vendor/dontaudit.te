@@ -1,0 +1,5 @@
+# Xiaomi blobs look up ro.miui.customized.region, a MIUI-only property that is
+# never set on this ROM; the lookup falls back to defaults. Vendor policy may not
+# label a non-vendor namespace (VTS), so silence the default_prop read instead
+# of granting anything.
+dontaudit { hal_audio_default vendor_hal_citsensorservice_xiaomi_default hal_hypsys_vendor } default_prop:file read;

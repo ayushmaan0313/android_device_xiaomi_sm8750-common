@@ -1,0 +1,4 @@
+# QTI's boot-time perf tuning writes vm.page-cluster and Xiaomi's perf_helper
+# long-running-task scheduler knobs; both writes were denied.
+allow vendor_qti_init_shell proc_page_cluster:file w_file_perms;
+allow vendor_qti_init_shell vendor_sysfs_perf_helper_sched:file w_file_perms;

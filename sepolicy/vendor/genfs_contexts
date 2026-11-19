@@ -116,3 +116,6 @@ genfscon sysfs /devices/platform/soc/1d84000.ufshc/attributes/wb_avail_buf u:obj
 # Vibrator/Haptics
 genfscon sysfs /class/qcom-haptics u:object_r:sysfs_vibrator:s0
 genfscon sysfs /devices/platform/soc/984000.i2c/i2c-2/2-005a u:object_r:sysfs_vibrator:s0
+
+genfscon sysfs /module/perf_helper/sched_assi/sched_long_running u:object_r:vendor_sysfs_perf_helper_sched:s0
+genfscon sysfs /module/perf_helper/sched_assi/sched_long_runnable u:object_r:vendor_sysfs_perf_helper_sched:s0

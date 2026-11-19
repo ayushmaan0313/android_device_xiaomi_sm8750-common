@@ -10,3 +10,6 @@ allow tee vendor_fingerprint_data_file:file create_file_perms;
 # Without this, sensor1StartFingerDetect returns status -23 and enrollment hangs.
 allow tee vendor_fingerprint_data_file_fpdump:dir rw_dir_perms;
 allow tee vendor_fingerprint_data_file_fpdump:file create_file_perms;
+
+# The QFP TA also creates subdirectories (calib_test, dm_ai) inside fpdump.
+allow tee vendor_fingerprint_data_file_fpdump:dir create_dir_perms;

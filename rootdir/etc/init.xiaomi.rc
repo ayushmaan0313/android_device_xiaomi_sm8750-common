@@ -60,3 +60,13 @@ service vendor.sensors-hal-multihal /vendor/bin/hw/android.hardware.sensors-serv
     socket audio_us_socket_1 seqpacket 0666 system system
     capabilities BLOCK_SUSPEND
     rlimit rtprio 10 10
+# The fingerprint TA's check.bin on persist carries a label from the stock policy
+# that this one doesn't define (unlabeled), so qseecomd could not read or write it.
+on post-fs-data
+    restorecon_recursive /mnt/vendor/persist/data/pfm
+    # QTI's init.qti.display_boot.sh sets debug.sf.enable_vrr_config=1 for SM8750
+    # with the rest of its VRR / HAL self-refresh set, but a vendor script domain
+    # may not set a core debug.* property (neverallow), so its setprop was denied
+    # and SurfaceFlinger ran without the VRR config. vendor_init is allowed to set
+    # it, and this runs before SurfaceFlinger starts.
+    setprop debug.sf.enable_vrr_config 1

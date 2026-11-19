@@ -38,3 +38,6 @@ get_prop(hal_vibrator_default, vendor_haptic_prop)
 allow hal_vibrator_default vendor_sysfs_sndcard:file { read write open getattr };
 allow hal_vibrator_default vendor_sysfs_sndcard:dir search;
 
+
+# Publishes persist.vendor.audio.vibrator.miui_sys_path for audio-haptic sync.
+set_prop(hal_vibrator_default, vendor_audio_prop)

@@ -77,3 +77,6 @@ type vendor_qrtr_data_file, data_file_type, file_type;
 type blackbox_block_device, dev_type;
 type minidump_block_device, dev_type;
 type vendor_rescue_block_device, dev_type;
+
+# Xiaomi perf_helper scheduler knobs written by QTI's init shell.
+type vendor_sysfs_perf_helper_sched, fs_type, sysfs_type;

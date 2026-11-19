@@ -86,3 +86,8 @@ allow hal_camera_default hal_intentaware_service:service_manager add;
 # Silence qspmhal denials (neverallow prevents allow)
 dontaudit hal_camera_default vendor_hal_qspmhal_service:service_manager find;
 tmpfs_domain(hal_camera_default)
+
+# The camera provider reads cpu.shares and cpus from its cgroup to size its
+# worker threads (nearly 2000 denials per camera session without this).
+allow hal_camera_default cgroup:dir search;
+allow hal_camera_default cgroup:file r_file_perms;
