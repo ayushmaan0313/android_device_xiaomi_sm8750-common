@@ -1,0 +1,13 @@
+# Xiaomi's micharge rc hands /sys/class/xm_power/charger/charge_interface/charge_enable to
+# system:system 0660 once dev.bootcomplete=1. The Lineage health HAL runs as root without
+# CAP_DAC_OVERRIDE, so after boot every charging-control write failed with EACCES and bypass
+# charging could be switched on (before boot completed) but never off. Joining the system
+# group gives it write access through the group bits instead of a capability.
+#
+# This file sorts after vendor.lineage.health-service.default.rc in /vendor/etc/init, so the
+# override below replaces that definition.
+service vendor.lineage_health /vendor/bin/hw/vendor.lineage.health-service.default
+    override
+    class hal
+    user root
+    group root system

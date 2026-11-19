@@ -52,6 +52,13 @@ prebuilt_etc {
 }
 
 prebuilt_etc {
+    name: "vendor.lineage.health-service.xiaomi.rc",
+    src: "etc/vendor.lineage.health-service.xiaomi.rc",
+    sub_dir: "init",
+    vendor: true,
+}
+
+prebuilt_etc {
     name: "init.haptics.rc",
     src: "etc/init.haptics.rc",
     sub_dir: "init",

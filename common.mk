@@ -221,7 +221,7 @@ $(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,tru
 $(call soong_config_set_bool,lineage_health,charging_control_supports_limit,false)
 
 PRODUCT_PACKAGES += \
-    vendor.lineage.health-service.default
+    vendor.lineage.health-service.default \n    vendor.lineage.health-service.xiaomi.rc
 
 # PowerShare
 $(call soong_config_set,lineage_powershare,powershare_path,/sys/class/qcom-battery/reverse_chg_mode)
