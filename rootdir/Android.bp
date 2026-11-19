@@ -64,3 +64,8 @@ prebuilt_etc {
     sub_dir: "init",
     vendor: true,
 }
+sh_binary {
+    name: "init.dolby_dax.sh",
+    src: "bin/init.dolby_dax.sh",
+    vendor: true,
+}

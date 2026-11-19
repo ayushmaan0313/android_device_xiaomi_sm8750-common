@@ -72,3 +72,15 @@ on post-fs-data
     # and SurfaceFlinger ran without the VRR config. vendor_init is allowed to set
     # it, and this runs before SurfaceFlinger starts.
     setprop debug.sf.enable_vrr_config 1
+
+# One-time Dolby database rebuild when the shipped dax-default.xml changes.
+# Runs before class hal starts the Dolby service.
+service dolby_dax_rev /vendor/bin/init.dolby_dax.sh
+    user media
+    group media audio
+    oneshot
+    disabled
+
+on post-fs-data
+    mkdir /data/vendor/dolby 0770 media media
+    exec_start dolby_dax_rev

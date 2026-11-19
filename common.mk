@@ -156,6 +156,15 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.config-V12-ndk.vendor \
     vendor.qti.hardware.memtrack-service
 
+# Dolby: stock dax-default.xml with Xiaomi's own speaker tuning (from
+# dax-default-spatializer.xml) in the Dynamic, Movie and Music profiles. Stock
+# leaves every DAP feature off for the speaker endpoint, so Dolby had no
+# audible effect on the speaker. init.dolby_dax.sh rebuilds the Dolby database
+# once when this file changes.
+PRODUCT_COPY_FILES +=     $(LOCAL_PATH)/configs/dolby/dax-default.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default.xml
+
+PRODUCT_PACKAGES +=     init.dolby_dax.sh
+
 # QTI display boot configuration (stock parity). The script sets the per-SOC
 # display properties this panel is configured with, including the VRR /
 # HAL self-refresh set (debug.sf.enable_vrr_config,

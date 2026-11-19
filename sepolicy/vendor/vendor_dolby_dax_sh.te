@@ -1,0 +1,9 @@
+# init.dolby_dax.sh: drops the Dolby database once when the shipped DAX
+# config changes (see device/xiaomi/sm8750-common/rootdir/bin/init.dolby_dax.sh).
+type vendor_dolby_dax_sh, domain;
+type vendor_dolby_dax_sh_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(vendor_dolby_dax_sh)
+
+allow vendor_dolby_dax_sh vendor_toolbox_exec:file rx_file_perms;
+allow vendor_dolby_dax_sh vendor_data_file:dir rw_dir_perms;
+allow vendor_dolby_dax_sh vendor_data_file:file create_file_perms;
