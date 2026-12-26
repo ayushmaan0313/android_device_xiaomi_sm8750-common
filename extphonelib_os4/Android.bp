@@ -1,0 +1,12 @@
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+
+// Installs the HyperOS 4 extphonelib.jar in place of the source-built one, which lacks
+// com.qti.extphone.DataPriorityPreference and Nr5gNtnMode used by com.qti.phone.
+dex_import {
+    name: "extphonelib_os4",
+    stem: "extphonelib",
+    overrides: ["extphonelib"],
+    jars: ["extphonelib.jar"],
+    system_ext_specific: true,
+}

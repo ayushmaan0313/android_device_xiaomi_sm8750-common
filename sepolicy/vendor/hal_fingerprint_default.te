@@ -22,8 +22,8 @@ allow hal_fingerprint_default input_device:dir r_dir_perms;
 allow hal_fingerprint_default input_device:chr_file r_file_perms;
 
 # Sensor debug data
-allow hal_fingerprint_default vendor_fingerprint_data_file:dir r_dir_perms;
-allow hal_fingerprint_default vendor_fingerprint_data_file:file r_file_perms;
+allow hal_fingerprint_default vendor_fingerprint_data_file:dir create_dir_perms;
+allow hal_fingerprint_default vendor_fingerprint_data_file:file create_file_perms;
 
 # The HAL module publishes the HAL vendor it opened and registers Xiaomi's
 # fingerprint tunnel and Qualcomm's extension services

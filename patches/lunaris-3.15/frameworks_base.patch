@@ -1,0 +1,182 @@
+diff --cc core/java/android/provider/Settings.java
+index 255f0aacb78f1,596a21f1be8ba..0000000000000
+--- a/core/java/android/provider/Settings.java
++++ b/core/java/android/provider/Settings.java
+@@@ -15841,45 -15724,18 +15841,57 @@@ public final class Settings 
+           */
+          public static final String SMART_PIXEL_FILTER_PERCENT = "smart_pixel_filter_percent";
+  
+ +        /**
+ +         * Whether to show the File Dock edge handle
+ +         * @hide
+ +         */
+ +        public static final String FILE_DOCK_ENABLED = "file_dock_enabled";
+ +
+ +        /**
+ +         * Which screen edge the File Dock sits on (0 = right, 1 = left)
+ +         * @hide
+ +         */
+ +        public static final String FILE_DOCK_SIDE = "file_dock_side";
+ +
+ +        /** @hide */
+ +        public static final String FILE_DOCK_AUTO_DIM = "file_dock_auto_dim";
+ +
+ +        /** @hide */
+ +        public static final String FILE_DOCK_AUTO_DIM_TIMEOUT = "file_dock_auto_dim_timeout";
+ +
+ +        /** @hide */
+ +        public static final String FILE_DOCK_AUTO_DIM_OPACITY = "file_dock_auto_dim_opacity";
+ +
+ +        /**
+ +         * Whether selected apps keep playing on the speaker while Bluetooth audio is connected
+ +         * @hide
+ +         */
+ +        public static final String SEPARATE_APP_SOUND_ENABLED = "separate_app_sound_enabled";
+ +
+ +        /**
+ +         * Colon-separated packages that separate app sound keeps on the speaker
+ +         * @hide
+ +         */
+ +        public static final String SEPARATE_APP_SOUND_APPS = "separate_app_sound_apps";
+ +
+ +        /**
+ +         * Whether separate app sound only applies while a game is running
+ +         * @hide
+ +         */
+ +        public static final String SEPARATE_APP_SOUND_GAMES_ONLY = "separate_app_sound_games_only";
+ +
++         /**
++          * Smart Pixels burn-in shift interval index
++          * @hide
++          */
++         public static final String SMART_PIXEL_FILTER_SHIFT = "smart_pixel_filter_shift";
++ 
++         /**
++          * Whether to automatically enable Smart Pixels on Always-On Display
++          * @hide
++          */
++         public static final String SMART_PIXEL_FILTER_ON_AOD = "smart_pixel_filter_on_aod";
++ 
+          /**
+           * Whether to use PixelProps spoof for google apps
+           * @hide
+diff --cc packages/SystemUI/res/values/config.xml
+index 513f6b3c05e54,94b0b7884caa6..0000000000000
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@@ -120,7 -120,7 +120,7 @@@
+  
+      <!-- Tiles native to System UI. Order should match "quick_settings_tiles_default" -->
+      <string name="quick_settings_tiles_stock" translatable="false">
+-         internet,wifi,cell,bt,flashlight,dnd,modes_dnd,alarm,airplane,nfc,rotation,battery,controls,wallet,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reverse,reduce_brightness,qr_code_scanner,onehanded,color_correction,dream,font_scaling,record_issue,hearing_devices,notes,desktopeffects,ambient_display,aod,caffeine,heads_up,powershare,power_menu,profiles,reading_mode,sync,usb_tether,vpn,onthego,sound,cpuinfo,fpsinfo,compass,dataswitch,volume_panel,weather,refresh_rate,screenshot,locale,dns,preferred_network,vpn_tethering,sleep_mode,smart_pixels,autobrightness,edgego,blur
+ -        internet,wifi,cell,bt,flashlight,dnd,modes_dnd,alarm,airplane,nfc,rotation,battery,controls,wallet,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reverse,reduce_brightness,qr_code_scanner,onehanded,color_correction,dream,font_scaling,record_issue,hearing_devices,notes,desktopeffects,ambient_display,aod,caffeine,heads_up,powershare,bypass_charge,power_menu,profiles,reading_mode,sync,usb_tether,vpn,onthego,sound,cpuinfo,fpsinfo,compass,dataswitch,volume_panel,weather,refresh_rate,screenshot,locale,dns,preferred_network,vpn_tethering,sleep_mode,smart_pixels,autobrightness,edgego
+++        internet,wifi,cell,bt,flashlight,dnd,modes_dnd,alarm,airplane,nfc,rotation,battery,controls,wallet,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reverse,reduce_brightness,qr_code_scanner,onehanded,color_correction,dream,font_scaling,record_issue,hearing_devices,notes,desktopeffects,ambient_display,aod,caffeine,heads_up,powershare,bypass_charge,power_menu,profiles,reading_mode,sync,usb_tether,vpn,onthego,sound,cpuinfo,fpsinfo,compass,dataswitch,volume_panel,weather,refresh_rate,screenshot,locale,dns,preferred_network,vpn_tethering,sleep_mode,smart_pixels,autobrightness,edgego,blur
+      </string>
+  
+      <!-- The tiles to display in QuickSettings -->
+diff --cc packages/SystemUI/res/values/lunaris_strings.xml
+index 1fcfc24418d18,10a4c8896c396..0000000000000
+--- a/packages/SystemUI/res/values/lunaris_strings.xml
++++ b/packages/SystemUI/res/values/lunaris_strings.xml
+@@@ -461,25 -442,9 +461,30 @@@
+      <string name="lockscreen_app_open">Open <xliff:g id="app_name" example="Calculator">%1$s</xliff:g></string>
+      <string name="lockscreen_app_unlock_to_open">Unlock to open <xliff:g id="app_name" example="Calculator">%1$s</xliff:g></string>
+  
+ +    <!-- File Dock -->
+ +    <string name="file_dock_title">File Dock</string>
+ +    <string name="file_dock_handle_description">Open File Dock</string>
+ +    <string name="file_dock_drop_here">Drop to save</string>
+ +    <string name="file_dock_empty">Drag text, images or files onto the dock edge to keep them here</string>
+ +    <string name="file_dock_hint">Tap to copy · Hold to drag into an app</string>
+ +    <string name="file_dock_paste">Add from clipboard</string>
+ +    <string name="file_dock_clear_all">Clear all</string>
+ +    <string name="file_dock_close">Close</string>
+ +    <string name="file_dock_remove">Remove</string>
+ +    <string name="file_dock_text_item">Text</string>
+ +    <string name="file_dock_copied">Copied to clipboard</string>
+ +    <string name="file_dock_clipboard_empty">Clipboard is empty</string>
+ +    <plurals name="file_dock_added">
+ +        <item quantity="one">Added %d item to File Dock</item>
+ +        <item quantity="other">Added %d items to File Dock</item>
+ +    </plurals>
+ +    <string name="file_dock_add_failed">Couldn\'t add to File Dock</string>
+ +
+ +    <!-- Link Cleaner -->
+ +    <string name="clipboard_clean_link">Clean link</string>
++     <!-- Bypass charging -->
++     <string name="quick_settings_bypass_charge_label">Bypass charging</string>
++     <string name="quick_settings_bypass_charge_active">Active</string>
++     <string name="quick_settings_bypass_charge_waiting">Waiting for power</string>
++     <string name="quick_settings_bypass_charge_off">Off</string>
+  </resources>
+diff --cc packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt
+index 9ed88affa67f4,9be883c874a9e..0000000000000
+--- a/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt
++++ b/packages/SystemUI/src/com/android/systemui/lineage/LineageModule.kt
+@@@ -23,7 -23,7 +23,8 @@@ import com.android.systemui.qs.tileimpl
+  import com.android.systemui.qs.tiles.AmbientDisplayTile
+  import com.android.systemui.qs.tiles.AODTile
+  import com.android.systemui.qs.tiles.AutoBrightnessTile
+ +import com.android.systemui.qs.tiles.BlurTile
++ import com.android.systemui.qs.tiles.BypassChargeTile
+  import com.android.systemui.qs.tiles.CPUInfoTile
+  import com.android.systemui.qs.tiles.CaffeineTile
+  import com.android.systemui.qs.tiles.CompassTile
+@@@ -79,12 -79,12 +80,18 @@@ interface LineageModule 
+      @StringKey(AutoBrightnessTile.TILE_SPEC)
+      fun bindAutoBrightnessTile(autobrightnessTile: AutoBrightnessTile): QSTileImpl<*>
+  
+ +    /** Inject BlurTile into tileMap in QSModule */
+ +    @Binds
+ +    @IntoMap
+ +    @StringKey(BlurTile.TILE_SPEC)
+ +    fun bindBlurTile(blurTile: BlurTile): QSTileImpl<*>
+ +
++     /** Inject BypassChargeTile into tileMap in QSModule */
++     @Binds
++     @IntoMap
++     @StringKey(BypassChargeTile.TILE_SPEC)
++     fun bindBypassChargeTile(bypassChargeTile: BypassChargeTile): QSTileImpl<*>
++ 
+      /** Inject CPUInfoTile into tileMap in QSModule */
+      @Binds
+      @IntoMap
+diff --git a/core/java/android/view/animation/AnimationUtils.java b/core/java/android/view/animation/AnimationUtils.java
+index 1616dbb2b392b..dd4674917d4dc 100644
+--- a/core/java/android/view/animation/AnimationUtils.java
++++ b/core/java/android/view/animation/AnimationUtils.java
+@@ -296,15 +296,13 @@ public class AnimationUtils {
+                             ? ActivityAnimations.getCloseExit()
+                             : createActivityCloseExitAnim(animStyle);
+                 case R.anim.task_open_enter:
+-                    if (animStyle == 4) {
+-                        return ActivityAnimations.getOpenEnter();
+-                    }
+-                    break;
++                    return animStyle == 4
++                            ? ActivityAnimations.getOpenEnter()
++                            : createActivityOpenEnterAnim(animStyle);
+                 case R.anim.task_open_exit:
+-                    if (animStyle == 4) {
+-                        return ActivityAnimations.getOpenExit();
+-                    }
+-                    break;
++                    return animStyle == 4
++                            ? ActivityAnimations.getOpenExit()
++                            : createActivityOpenExitAnim(animStyle);
+                 case R.anim.activity_translucent_open_enter:
+                     if (animStyle == 4) {
+                         return ActivityAnimations.getTranslucentOpenEnter();
+diff --git a/packages/SystemUI/src/com/android/systemui/doze/AlwaysOnDisplayPolicy.java b/packages/SystemUI/src/com/android/systemui/doze/AlwaysOnDisplayPolicy.java
+index a7ea719fdb404..1bdcfee82a88e 100644
+--- a/packages/SystemUI/src/com/android/systemui/doze/AlwaysOnDisplayPolicy.java
++++ b/packages/SystemUI/src/com/android/systemui/doze/AlwaysOnDisplayPolicy.java
+@@ -44,7 +44,7 @@ import javax.inject.Inject;
+ public class AlwaysOnDisplayPolicy {
+     public static final String TAG = "AlwaysOnDisplayPolicy";
+ 
+-    private static final long DEFAULT_PROX_SCREEN_OFF_DELAY_MS = 3 * DateUtils.SECOND_IN_MILLIS;
++    private static final long DEFAULT_PROX_SCREEN_OFF_DELAY_MS = DateUtils.SECOND_IN_MILLIS;
+     private static final long DEFAULT_PROX_COOLDOWN_TRIGGER_MS = 2 * DateUtils.SECOND_IN_MILLIS;
+     private static final long DEFAULT_PROX_COOLDOWN_PERIOD_MS = 5 * DateUtils.SECOND_IN_MILLIS;
+     private static final long DEFAULT_WALLPAPER_VISIBILITY_MS = 60 * DateUtils.SECOND_IN_MILLIS;

@@ -108,7 +108,7 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.context_hub.xml:$(TARGET_COPY_OUT_ODM)/etc/permissions/android.hardware.context_hub.xml
 
 # Dalvik
-$(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
+$(call inherit-product, frameworks/native/build/phone-xhdpi-12288-dalvik-heap.mk)
 
 # DebugFS
 PRODUCT_SET_DEBUGFS_RESTRICTIONS := true
@@ -197,12 +197,15 @@ PRODUCT_COPY_FILES += \
 
 # Lineage Health
 PRODUCT_PACKAGES += \
-    vendor.lineage.health-service.default
+    vendor.lineage.health-service.default \
+    vendor.lineage.health-service.xiaomi.rc
 
-$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/xm_power/charger/charge_interface/charging_enabled)
-$(call soong_config_set,lineage_health,charging_control_charging_enabled,1)
-$(call soong_config_set,lineage_health,charging_control_charging_disabled,0)
+$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/xm_power/charger/charge_interface/charge_enable)
+$(call soong_config_set,lineage_health,charging_control_charging_enabled,bypass buck 1)
+$(call soong_config_set,lineage_health,charging_control_charging_disabled,bypass buck 0)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_toggle,true)
 $(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,true)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_limit,false)
 
 # Media
 PRODUCT_COPY_FILES += \
@@ -308,7 +311,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
 # Telephony
 PRODUCT_PACKAGES += \
-    extphonelib \
+    extphonelib_os4 \
     extphonelib-product \
     extphonelib.xml \
     extphonelib_product.xml \
@@ -428,3 +431,9 @@ $(call inherit-product, vendor/xiaomi/sm8750-common/sm8750-common-vendor.mk)
 PRODUCT_SYSTEM_EXT_PROPERTIES += \
     bluetooth.hfp.swb.supported=false \
     bluetooth.hfp.codec_aptx_voice.enabled=false
+
+# Shims for Android 17 prebuilt blobs running on Android 16 libc++
+PRODUCT_PACKAGES += \
+    libcxx_hash_shim_system_ext \
+    libcxx_hash_shim_product
+PRODUCT_PACKAGES += libbinder_shim

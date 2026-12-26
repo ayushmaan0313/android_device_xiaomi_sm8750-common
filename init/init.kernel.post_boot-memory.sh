@@ -131,9 +131,11 @@ function configure_min_free_kbytes()
 	MemTotal=${MemTotalStr:16:8}
 	let RamSizeGB="( $MemTotal / 1048576 ) + 1"
     # Set the min_free_kbytes to standard kernel value
-	if [ $RamSizeGB -ge 12 ]; then
-		# 12GB, 16GB
-		MinFreeKbytes=11584
+	if [ $RamSizeGB -ge 10 ]; then
+		# 12GB, 16GB (MemTotal after carveouts is ~10.8-11.5 GiB for 12GB)
+		MinFreeKbytes=24576
+		WatermarkScale=50
+		echo $WatermarkScale > /proc/sys/vm/watermark_scale_factor
 	elif [ $RamSizeGB -ge 8 ]; then
 		# 8GB
 		MinFreeKbytes=11584
@@ -165,7 +167,8 @@ function configure_memory_parameters() {
 	# Call configure_min_free_kbytes after
 	configure_min_free_kbytes
 
-	echo 100 > /proc/sys/vm/swappiness
+	echo 0 > /proc/sys/vm/page-cluster
+	echo 80 > /proc/sys/vm/swappiness
 
 	#Set per-app max kgsl reclaim limit and per shrinker call limit
 	if [ -f /sys/class/kgsl/kgsl/page_reclaim_per_call ]; then

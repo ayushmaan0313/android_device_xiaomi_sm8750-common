@@ -1,0 +1,20 @@
+diff --git a/app/src/main/java/io/chaldeaprjkt/gamespace/gamebar/DanmakuServiceListener.kt b/app/src/main/java/io/chaldeaprjkt/gamespace/gamebar/DanmakuServiceListener.kt
+index aa14517..663255e 100644
+--- a/app/src/main/java/io/chaldeaprjkt/gamespace/gamebar/DanmakuServiceListener.kt
++++ b/app/src/main/java/io/chaldeaprjkt/gamespace/gamebar/DanmakuServiceListener.kt
+@@ -33,7 +33,14 @@ class DanmakuServiceListener : NotificationListenerService() {
+ 
+     override fun onListenerConnected() {
+         super.onListenerConnected()
+-        getActiveNotifications()?.forEach { sbn ->
++        val activeNotifications = try {
++            getActiveNotifications()
++        } catch (_: SecurityException) {
++            // Listener may have already been unregistered via unregisterAsSystemService()
++            // before the main-thread handler processed onListenerConnected().
++            return
++        }
++        activeNotifications?.forEach { sbn ->
+             if (sbn.isClearable && !sbn.isOngoing) {
+                 val danmakuText = extractDanmakuText(sbn)
+                 if (danmakuText.isNotBlank()) {

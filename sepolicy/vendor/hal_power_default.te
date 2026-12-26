@@ -1,3 +1,6 @@
 # Double tap to wake
 allow hal_power_default vendor_sysfs_xiaomi_touch:dir search;
 allow hal_power_default vendor_sysfs_xiaomi_touch:file rw_file_perms;
+
+# Toggle DT2W touch mode via TouchFeature AIDL when sysfs node is absent
+hal_client_domain(hal_power_default, hal_touchfeature_xiaomi)

@@ -5,8 +5,8 @@
 
 on boot
     # Charging control (Lineage health)
-    chown system system /sys/class/xm_power/charger/charge_interface/charging_enabled
-    chmod 0660 /sys/class/xm_power/charger/charge_interface/charging_enabled
+    chown system system /sys/class/xm_power/charger/charge_interface/charge_enable
+    chmod 0660 /sys/class/xm_power/charger/charge_interface/charge_enable
 
     # DC dimming (XiaomiParts)
     chown system system /sys/class/mi_display/disp-DSI-0/disp_param
@@ -24,3 +24,7 @@ on boot
 on post-fs-data
     # The camera provider's offline logger expects this directory to exist
     mkdir /data/vendor/camera/offlinelog 0770 cameraserver camera
+
+    # init.qti.display_boot.sh is denied setting core debug.* properties by neverallow;
+    # apply VRR config from vendor_init before SurfaceFlinger starts.
+    setprop debug.sf.enable_vrr_config 1

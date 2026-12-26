@@ -4,4 +4,6 @@ hal_client_domain(hal_audio_default, hal_micharge_xiaomi)
 
 get_prop(hal_audio_default, audio_config_prop)
 get_prop(hal_audio_default, bluetooth_config_prop)
+set_prop(hal_audio_default, vendor_audio_prop)
 set_prop(hal_audio_default, vendor_audio_runtime_prop)
+dontaudit hal_audio_default bluetooth_prop:file r_file_perms;

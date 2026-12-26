@@ -1,5 +1,5 @@
 # Audio
-aaudio.hw_burst_min_usec=2000
+aaudio.hw_burst_min_usec=4000
 aaudio.mmap_exclusive_policy=2
 aaudio.mmap_policy=2
 persist.vendor.audio.misound.disable=true
@@ -8,7 +8,7 @@ ro.audio.flinger_standbytime_ms=2000
 ro.audio.monitorRotation=true
 ro.vendor.audio.btsamplerate.adaptive=true
 ro.vendor.audio.dualadc.support=true
-vendor.audio.adm.buffering.ms=2
+vendor.audio.adm.buffering.ms=6
 vendor.audio.feature.a2dp_offload.enable=true
 vendor.audio.feature.battery_listener.enable=true
 vendor.audio.feature.dmabuf.cma.memory.enable=false
@@ -27,16 +27,7 @@ vendor.qc2audio.suspend.enabled=false
 # Bluetooth
 persist.bluetooth.a2dp_offload.cap=sbc-aac-aptx-aptxhd-ldac-aptxadaptive-lhdc
 persist.bluetooth.a2dp_offload.disabled=false
-persist.vendor.bt.a2dp_offload_cap=sbc-aptx-aptxtws-aptxhd-aac-ldac-aptxadaptive-lhdc-mihc
 persist.bluetooth.leaudio_offload.disabled=false
-# WCN785x firmware crashes with Hardware Error 0x0f after an LE Subrate Request.
-persist.bluetooth.leaudio.subrating_disabled=true
-persist.bluetooth.leaudio.bypass_allow_list=true
-# Disable LE Audio connection subrating: the WCN785x firmware aborts with
-# "Hardware Error Event with code 0x0f" when the host sends a subrate request.
-# min > max makes the stack reject the request before it reaches the controller.
-bluetooth.ble.client.subrate_le_audio_mode_max_subrate.config=0
-bluetooth.ble.client.subrate_le_audio_mode_min_subrate.config=1
 persist.sys.fflag.override.settings_bluetooth_hearing_aid=true
 persist.vendor.qcom.bluetooth.aac_vbr_ctl.enabled=true
 persist.vendor.qcom.bluetooth.aptxadaptiver2_1_support=true
@@ -61,6 +52,7 @@ ro.soc.manufacturer=QTI
 
 # Display
 persist.sys.sf.color_saturation=1.0
+persist.sys.sf.native_mode=2
 vendor.display.comp_mask=0
 vendor.display.disable_excl_rect=0
 vendor.display.disable_excl_rect_partial_fb=1

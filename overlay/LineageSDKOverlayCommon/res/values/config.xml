@@ -7,4 +7,7 @@
     <!-- Whether to check the proximity sensor before waking the screen, to
          avoid waking it in a pocket. -->
     <bool name="config_proximityCheckOnWake">true</bool>
+
+    <!-- Xiaomi's mca_charge_interface needs all path votes written regardless of buck state -->
+    <bool name="config_chargingControlToggleSetAlways">true</bool>
 </resources>

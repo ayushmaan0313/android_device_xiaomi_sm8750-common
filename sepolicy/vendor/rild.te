@@ -1,2 +1,6 @@
 # The RIL publishes the IMEIs and serial numbers read from the modem
 set_prop(rild, vendor_deviceid_prop)
+
+# Silence debug/unlabeled property reads in user builds
+dontaudit rild vendor_pd_locater_dbg_prop:file r_file_perms;
+dontaudit rild default_prop:file r_file_perms;

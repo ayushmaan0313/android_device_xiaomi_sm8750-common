@@ -325,8 +325,8 @@ index 000000000..18de1be02
 +    std::vector<Event> process(const std::vector<Event>& events);
 +
 +  private:
-+    // A sub-HAL index of 0xff, which no sub-HAL has
-+    static constexpr int32_t kHandle = static_cast<int32_t>(0xff000001);
++    // Positive virtual handle (bit 31 clear) so SensorPowerStatsProcessor Integer.parseInt(..., 16) succeeds
++    static constexpr int32_t kHandle = static_cast<int32_t>(0x7f000001);
 +    static constexpr int32_t kType = 0x10000 + 0x4c58;  // DEVICE_PRIVATE_BASE + "LX"
 +    static constexpr int64_t kFlashHoldOffNs = 1000000000LL;
 +

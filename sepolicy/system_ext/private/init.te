@@ -1,0 +1,4 @@
+# Allow init in recovery to enable firmware sysfs fallback for ADSP charging
+recovery_only(`
+allow init proc_firmware_config:file w_file_perms;
+')

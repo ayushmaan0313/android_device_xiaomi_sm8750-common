@@ -1,0 +1,287 @@
+diff --git a/java/com/android/dialer/localvoicemail/LocalVoicemailAudioController.java b/java/com/android/dialer/localvoicemail/LocalVoicemailAudioController.java
+index 4368429d2..f266fcfd0 100644
+--- a/java/com/android/dialer/localvoicemail/LocalVoicemailAudioController.java
++++ b/java/com/android/dialer/localvoicemail/LocalVoicemailAudioController.java
+@@ -53,7 +53,6 @@ public final class LocalVoicemailAudioController {
+   static final int BYTES_PER_SECOND = SAMPLE_RATE * 2;
+   static final int MAX_GREETING_SECONDS = 30;
+   private static final long UPLINK_SETTLE_DELAY_MS = 500;
+-  private static final long UPLINK_UNMUTE_WAIT_MS = 500;
+   private static final long POST_GREETING_MUTE_DELAY_MS = 100;
+   private static final long ROUTE_CHECK_INTERVAL_MS = 250;
+   private static final int TRAILING_SILENCE_BYTES = SAMPLE_RATE / 2;
+@@ -186,11 +185,6 @@ public final class LocalVoicemailAudioController {
+ 
+   private void waitForUplinkReady(Session session) throws InterruptedException {
+     sleepInterruptibly(session, UPLINK_SETTLE_DELAY_MS);
+-    long unmuteDeadline = SystemClock.elapsedRealtime() + UPLINK_UNMUTE_WAIT_MS;
+-    while (!session.stopped && mAudioManager != null && mAudioManager.isMicrophoneMute()
+-        && SystemClock.elapsedRealtime() < unmuteDeadline) {
+-      Thread.sleep(25);
+-    }
+   }
+ 
+   private static void sleepInterruptibly(Session session, long durationMs)
+diff --git a/java/com/android/dialer/localvoicemail/LocalVoicemailManager.java b/java/com/android/dialer/localvoicemail/LocalVoicemailManager.java
+index f80db8f48..a9f6e1022 100644
+--- a/java/com/android/dialer/localvoicemail/LocalVoicemailManager.java
++++ b/java/com/android/dialer/localvoicemail/LocalVoicemailManager.java
+@@ -63,7 +63,6 @@ public final class LocalVoicemailManager
+   private Runnable mAwaitActiveRunnable;
+   private int mScheduleGeneration;
+   private boolean mVoicemailSessionStarted;
+-  private boolean mPlayingGreeting;
+   private boolean mRecording;
+   private boolean mEndingSession;
+   private boolean mOwnsMute;
+@@ -202,11 +201,10 @@ public final class LocalVoicemailManager
+     cancelPendingAutoAnswer();
+     mActiveVoicemailCall = call;
+     mVoicemailSessionStarted = false;
+-    mPlayingGreeting = true;
+     mRecording = false;
+     mEndingSession = false;
+     try {
+-      acquireMuteForGreeting();
++      acquireMute();
+       CallRecorder.getInstance().finishRecording();
+       notifySessionChanged();
+       call.answer(VideoProfile.STATE_AUDIO_ONLY);
+@@ -237,11 +235,10 @@ public final class LocalVoicemailManager
+     if (mActiveVoicemailCall != call || mVoicemailSessionStarted || mEndingSession
+         || call.getState() != DialerCallState.ACTIVE || !isCallAudioReady()) return;
+     mVoicemailSessionStarted = true;
+-    mPlayingGreeting = true;
+     if (mAwaitActiveRunnable != null) mHandler.removeCallbacks(mAwaitActiveRunnable);
+     mAwaitActiveRunnable = null;
+     try {
+-      unmuteForGreeting();
++      silenceMicrophone();
+       mAudioController.startVoicemailSession(
+           TextUtils.isEmpty(call.getNumber()) ? "Unknown" : call.getNumber(),
+           LocalVoicemailPreferences.getMaxDurationSeconds(mContext), call.getAccountHandle(),
+@@ -249,9 +246,8 @@ public final class LocalVoicemailManager
+             @Override
+             public void onGreetingStarted() {
+               if (mActiveVoicemailCall == call && !mEndingSession) {
+-                mPlayingGreeting = true;
+                 try {
+-                  unmuteForGreeting();
++                  silenceMicrophone();
+                 } catch (RuntimeException exception) {
+                   failSession(call, exception);
+                   return;
+@@ -263,7 +259,6 @@ public final class LocalVoicemailManager
+             @Override
+             public void onGreetingFinished() {
+               if (mActiveVoicemailCall == call && !mEndingSession) {
+-                mPlayingGreeting = false;
+                 try {
+                   silenceMicrophone();
+                 } catch (RuntimeException exception) {
+@@ -275,7 +270,6 @@ public final class LocalVoicemailManager
+             @Override
+             public void onRecordingStarted() {
+               if (mActiveVoicemailCall == call && !mEndingSession) {
+-                mPlayingGreeting = false;
+                 mRecording = true;
+                 try {
+                   silenceMicrophone();
+@@ -348,7 +342,6 @@ public final class LocalVoicemailManager
+     if (mAwaitActiveRunnable != null) mHandler.removeCallbacks(mAwaitActiveRunnable);
+     mAwaitActiveRunnable = null;
+     mEndingSession = true;
+-    mPlayingGreeting = false;
+     mRecording = false;
+     if (call.getState() == DialerCallState.DISCONNECTED) {
+       clearSession();
+@@ -366,7 +359,6 @@ public final class LocalVoicemailManager
+     mAwaitActiveRunnable = null;
+     mActiveVoicemailCall = null;
+     mVoicemailSessionStarted = false;
+-    mPlayingGreeting = false;
+     mRecording = false;
+     mEndingSession = false;
+     restoreMicrophone();
+@@ -418,9 +410,7 @@ public final class LocalVoicemailManager
+     DialerCall call = mActiveVoicemailCall;
+     if (call == null || audio == null) return;
+     try {
+-      if (mPlayingGreeting) {
+-        if (audio.isMuted()) unmuteForGreeting();
+-      } else if (!audio.isMuted()) {
++      if (!audio.isMuted()) {
+         silenceMicrophone();
+       }
+     } catch (RuntimeException exception) {
+@@ -435,17 +425,12 @@ public final class LocalVoicemailManager
+     mRingingCall = null;
+   }
+ 
+-  private void acquireMuteForGreeting() {
++  private void acquireMute() {
+     CallAudioState audio = AudioModeProvider.getInstance().getAudioState();
+     mPreviousTelecomMute = audio != null && audio.isMuted();
+     mPreviousMicrophoneMute = mAudioManager != null && mAudioManager.isMicrophoneMute();
+     mOwnsMute = true;
+-    unmuteForGreeting();
+-  }
+-
+-  private void unmuteForGreeting() {
+-    if (mAudioManager != null) mAudioManager.setMicrophoneMute(false);
+-    TelecomAdapter.getInstance().mute(false);
++    silenceMicrophone();
+   }
+ 
+   private void silenceMicrophone() {
+diff --git a/java/com/android/incallui/CallButtonPresenter.java b/java/com/android/incallui/CallButtonPresenter.java
+index d771aeb54..d25542f3a 100644
+--- a/java/com/android/incallui/CallButtonPresenter.java
++++ b/java/com/android/incallui/CallButtonPresenter.java
+@@ -440,6 +440,15 @@ public class CallButtonPresenter
+     inCallButtonUi.enableButton(InCallButtonIds.BUTTON_PAUSE_VIDEO, false);
+   }
+ 
++  @Override
++  public void downgradeToAudioClicked() {
++    LogUtil.i("CallButtonPresenter.downgradeToAudioClicked", "call: " + call);
++    if (call == null) {
++      return;
++    }
++    call.getVideoTech().downgradeToAudio();
++  }
++
+   private void updateCamera(boolean useFrontFacingCamera) {
+     InCallCameraManager cameraManager = InCallPresenter.getInstance().getInCallCameraManager();
+     cameraManager.setUseFrontFacingCamera(useFrontFacingCamera);
+diff --git a/java/com/android/incallui/incall/protocol/InCallButtonUiDelegate.java b/java/com/android/incallui/incall/protocol/InCallButtonUiDelegate.java
+index a2272cf31..3e6f4ad64 100644
+--- a/java/com/android/incallui/incall/protocol/InCallButtonUiDelegate.java
++++ b/java/com/android/incallui/incall/protocol/InCallButtonUiDelegate.java
+@@ -49,6 +49,8 @@ public interface InCallButtonUiDelegate {
+ 
+   void pauseVideoClicked(boolean pause);
+ 
++  default void downgradeToAudioClicked() {}
++
+   void toggleSpeakerphone();
+ 
+   CallAudioState getCurrentAudioState();
+diff --git a/java/com/android/incallui/video/impl/VideoCallFragment.java b/java/com/android/incallui/video/impl/VideoCallFragment.java
+index 3020ddab6..59ce5a13b 100644
+--- a/java/com/android/incallui/video/impl/VideoCallFragment.java
++++ b/java/com/android/incallui/video/impl/VideoCallFragment.java
+@@ -137,6 +137,7 @@ public class VideoCallFragment extends Fragment
+   private CheckableImageButton muteButton;
+   private CheckableImageButton cameraOffButton;
+   private ImageButton swapCameraButton;
++  private ImageButton downgradeToAudioButton;
+   private View switchOnHoldButton;
+   private View onHoldContainer;
+   private SwitchOnHoldCallController switchOnHoldCallController;
+@@ -248,6 +249,10 @@ public class VideoCallFragment extends Fragment
+         (ImageView) view.findViewById(R.id.videocall_preview_off_blurred_image_view);
+     swapCameraButton = (ImageButton) view.findViewById(R.id.videocall_switch_video);
+     swapCameraButton.setOnClickListener(this);
++    downgradeToAudioButton = (ImageButton) view.findViewById(R.id.videocall_downgrade_to_audio);
++    if (downgradeToAudioButton != null) {
++      downgradeToAudioButton.setOnClickListener(this);
++    }
+     view.findViewById(R.id.videocall_switch_controls)
+         .setVisibility(getActivity().isInMultiWindowMode() ? View.GONE : View.VISIBLE);
+     switchOnHoldButton = view.findViewById(R.id.videocall_switch_on_hold);
+@@ -647,6 +652,10 @@ public class VideoCallFragment extends Fragment
+       }
+       inCallButtonUiDelegate.toggleCameraClicked();
+       videoCallScreenDelegate.resetAutoFullscreenTimer();
++    } else if (v == downgradeToAudioButton) {
++      LogUtil.i("VideoCallFragment.onClick", "downgrade to audio button clicked");
++      inCallButtonUiDelegate.downgradeToAudioClicked();
++      videoCallScreenDelegate.resetAutoFullscreenTimer();
+     }
+   }
+ 
+@@ -800,6 +809,10 @@ public class VideoCallFragment extends Fragment
+       switchOnHoldCallController.setVisible(show);
+     } else if (buttonId == InCallButtonIds.BUTTON_SWITCH_CAMERA) {
+       swapCameraButton.setEnabled(show);
++    } else if (buttonId == InCallButtonIds.BUTTON_DOWNGRADE_TO_AUDIO
++        && downgradeToAudioButton != null) {
++      downgradeToAudioButton.setVisibility(show ? View.VISIBLE : View.GONE);
++      downgradeToAudioButton.setEnabled(show);
+     }
+   }
+ 
+diff --git a/java/com/android/incallui/video/impl/res/layout/videocall_controls.xml b/java/com/android/incallui/video/impl/res/layout/videocall_controls.xml
+index 70cbac8d2..738b8a312 100644
+--- a/java/com/android/incallui/video/impl/res/layout/videocall_controls.xml
++++ b/java/com/android/incallui/video/impl/res/layout/videocall_controls.xml
+@@ -87,6 +87,14 @@
+       android:layout_width="@dimen/videocall_button_size"
+       android:layout_height="@dimen/videocall_button_size"
+       android:layout_marginBottom="@dimen/videocall_button_spacing"/>
++    <ImageButton
++      android:id="@+id/videocall_downgrade_to_audio"
++      style="@style/Incall.Button.VideoCall"
++      android:layout_marginBottom="@dimen/videocall_button_spacing"
++      android:contentDescription="@string/voice_call"
++      android:src="@drawable/quantum_ic_call_vd_theme_24"
++      android:visibility="gone"
++      tools:visibility="visible"/>
+   </LinearLayout>
+ 
+   <FrameLayout
+diff --git a/java/com/android/incallui/video/impl/res/layout/videocall_controls_land.xml b/java/com/android/incallui/video/impl/res/layout/videocall_controls_land.xml
+index 404e5c842..8599d1772 100644
+--- a/java/com/android/incallui/video/impl/res/layout/videocall_controls_land.xml
++++ b/java/com/android/incallui/video/impl/res/layout/videocall_controls_land.xml
+@@ -86,6 +86,14 @@
+       android:layout_width="@dimen/videocall_button_size"
+       android:layout_height="@dimen/videocall_button_size"
+       android:layout_marginEnd="24dp"/>
++    <ImageButton
++      android:id="@+id/videocall_downgrade_to_audio"
++      style="@style/Incall.Button.VideoCall"
++      android:layout_marginEnd="24dp"
++      android:contentDescription="@string/voice_call"
++      android:src="@drawable/quantum_ic_call_vd_theme_24"
++      android:visibility="gone"
++      tools:visibility="visible"/>
+   </LinearLayout>
+ 
+   <FrameLayout
+diff --git a/java/com/android/incallui/videotech/VideoTech.java b/java/com/android/incallui/videotech/VideoTech.java
+index 187375bf0..bc1b275ee 100644
+--- a/java/com/android/incallui/videotech/VideoTech.java
++++ b/java/com/android/incallui/videotech/VideoTech.java
+@@ -73,6 +73,8 @@ public interface VideoTech {
+ 
+   void resumeTransmission(@NonNull Context context);
+ 
++  default void downgradeToAudio() {}
++
+   void pause();
+ 
+   void unpause();
+diff --git a/java/com/android/incallui/videotech/ims/ImsVideoTech.java b/java/com/android/incallui/videotech/ims/ImsVideoTech.java
+index f71f2fd69..ad951fe63 100644
+--- a/java/com/android/incallui/videotech/ims/ImsVideoTech.java
++++ b/java/com/android/incallui/videotech/ims/ImsVideoTech.java
+@@ -237,6 +237,17 @@ public class ImsVideoTech implements VideoTech {
+     setSessionModificationState(SessionModificationState.WAITING_FOR_RESPONSE);
+   }
+ 
++  @Override
++  public void downgradeToAudio() {
++    LogUtil.enterBlock("ImsVideoTech.downgradeToAudio");
++    if (call.getVideoCall() == null) {
++      LogUtil.w("ImsVideoTech.downgradeToAudio", "video call no longer exists");
++      return;
++    }
++    call.getVideoCall().sendSessionModifyRequest(new VideoProfile(VideoProfile.STATE_AUDIO_ONLY));
++    setSessionModificationState(SessionModificationState.WAITING_FOR_RESPONSE);
++  }
++
+   @Override
+   public void pause() {
+     if (call.getDetails().getState() != Call.STATE_ACTIVE) {

@@ -39,9 +39,18 @@ on fs
     wait /dev/block/platform/soc/${ro.boot.bootdevice}
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
 
-    # Load ADSP firmware for PMIC
+    # Load ADSP firmware for PMIC / Type-C UCSI
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
     mkdir /firmware
-    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro context=u:object_r:firmware_file:s0
+    mkdir /vendor/firmware_mnt
+    mkdir /vendor/firmware
+    wait /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix}
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro,shortname=lower,uid=1000,gid=1000,dmask=227,fmask=337,context=u:object_r:firmware_file:s0
+    mount none /vendor/firmware_mnt/image /vendor/firmware bind rec
+    wait /sys/kernel/boot_adsp/ssr
+    write /sys/kernel/boot_adsp/ssr 1
 
 on property:init.svc.fastbootd=running
+    umount /vendor/firmware
+    umount /vendor/firmware_mnt
     umount /firmware

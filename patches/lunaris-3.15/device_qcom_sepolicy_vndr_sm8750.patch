@@ -1,0 +1,61 @@
+diff --git a/generic/vendor/test/diag-router.te b/generic/vendor/test/diag-router.te
+index 089bbc1b4..1726725c6 100644
+--- a/generic/vendor/test/diag-router.te
++++ b/generic/vendor/test/diag-router.te
+@@ -25,31 +25,31 @@
+ # OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+ # IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ 
+-userdebug_or_eng(`
+-  type vendor_diag-router, domain;
+-  type vendor_diag-router_exec, exec_type, vendor_file_type, file_type;
+-  init_daemon_domain(vendor_diag-router)
+-  hal_server_domain(vendor_diag-router, vendor_hal_diaghal)
+-  hal_client_domain(vendor_diag-router, hal_allocator)
+-  binder_call(vendor_hal_diaghal_client, vendor_hal_diaghal_server)
+-  binder_call(vendor_hal_diaghal_server, vendor_hal_diaghal_client)
++type vendor_diag-router, domain;
++type vendor_diag-router_exec, exec_type, vendor_file_type, file_type;
++init_daemon_domain(vendor_diag-router)
++hal_server_domain(vendor_diag-router, vendor_hal_diaghal)
++hal_client_domain(vendor_diag-router, hal_allocator)
++binder_call(vendor_hal_diaghal_client, vendor_hal_diaghal_server)
++binder_call(vendor_hal_diaghal_server, vendor_hal_diaghal_client)
+ # Add hwservice related rules
+-  hal_attribute_hwservice(vendor_hal_diaghal, vendor_hal_diaghal_hwservice)
+-  r_dir_file(vendor_diag-router, vendor_sysfs_soc)
+-  r_dir_file(vendor_diag-router, vendor_sysfs_qdss_dev)
+-  allow vendor_diag-router functionfs:dir r_dir_perms;
+-  allow vendor_diag-router functionfs:file rw_file_perms;
+-  allowxperm vendor_diag-router functionfs:file ioctl FUNCTIONFS_ENDPOINT_DESC;
+-  allow vendor_diag-router self:qipcrtr_socket create_socket_perms_no_ioctl;
+-  allow vendor_diag-router vendor_mhi_diag_device:chr_file rw_file_perms;
+-  allow vendor_diag-router self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+-  allow vendor_diag-router self:capability kill;
++hal_attribute_hwservice(vendor_hal_diaghal, vendor_hal_diaghal_hwservice)
++r_dir_file(vendor_diag-router, vendor_sysfs_soc)
++r_dir_file(vendor_diag-router, vendor_sysfs_qdss_dev)
++allow vendor_diag-router functionfs:dir r_dir_perms;
++allow vendor_diag-router functionfs:file rw_file_perms;
++allowxperm vendor_diag-router functionfs:file ioctl FUNCTIONFS_ENDPOINT_DESC;
++allow vendor_diag-router self:qipcrtr_socket create_socket_perms_no_ioctl;
++allow vendor_diag-router vendor_mhi_diag_device:chr_file rw_file_perms;
++allow vendor_diag-router self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
++allow vendor_diag-router self:capability kill;
++userdebug_or_eng(`
+   allow vendor_diag-router su:process signal;
+-  allow vendor_diag-router  vendor_sysfs_soc:file w_file_perms;
+-  allow vendor_diag-router  vendor_sysfs_qdss_dev:file w_file_perms;
+-  allow { domain -coredomain -hal_configstore -vendor_init} vendor_diag-router:unix_stream_socket connectto;
+-  allow vendor_diag-router kmsg_device:chr_file {getattr write open};
+-
+-  hal_attribute_service(vendor_hal_diaghal, vendor_hal_diaghal_service)
+-  binder_call(vendor_hal_diaghal_server, servicemanager)
+ ')
++allow vendor_diag-router vendor_sysfs_soc:file w_file_perms;
++allow vendor_diag-router vendor_sysfs_qdss_dev:file w_file_perms;
++allow { domain -coredomain -hal_configstore -vendor_init} vendor_diag-router:unix_stream_socket connectto;
++allow vendor_diag-router kmsg_device:chr_file {getattr write open};
++
++hal_attribute_service(vendor_hal_diaghal, vendor_hal_diaghal_service)
++binder_call(vendor_hal_diaghal_server, servicemanager)

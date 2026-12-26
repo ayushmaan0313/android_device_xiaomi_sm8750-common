@@ -1,0 +1,25 @@
+diff --git a/dolby.mk b/dolby.mk
+index fbd5be9..9c6886c 100644
+--- a/dolby.mk
++++ b/dolby.mk
+@@ -105,7 +105,7 @@ PRODUCT_SYSTEM_EXT_PROPERTIES += \
+     ro.audio.headtracking_enabled=true \
+     ro.audio.spatializer_enabled=true \
+     ro.audio.spatializer_transaural_enabled_default=false \
+-    ro.audio.stereo_spatialization_enabled=true
++    ro.audio.stereo_spatialization_enabled=false
+ 
+ # Stock HyperOS 4 spatializer storage dependency required by libhwdapaidl.so
+ PRODUCT_PACKAGES += \
+diff --git a/sepolicy/vendor/hal_aidl_dms.te b/sepolicy/vendor/hal_aidl_dms.te
+index df05ff8..999af23 100644
+--- a/sepolicy/vendor/hal_aidl_dms.te
++++ b/sepolicy/vendor/hal_aidl_dms.te
+@@ -9,6 +9,7 @@ binder_call(hal_aidl_dms_server, hal_aidl_dms_client)
+ binder_use(hal_aidl_dms_server)
+ 
+ get_prop(hal_aidl_dms_default, vendor_dolby_prop)
++get_prop(hal_aidl_dms_default, vendor_audio_prop)
+ 
+ hal_attribute_service(hal_aidl_dms, hal_aidl_dms_service)
+ 

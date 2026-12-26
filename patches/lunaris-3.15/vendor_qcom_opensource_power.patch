@@ -1,0 +1,139 @@
+diff --git a/Power.cpp b/Power.cpp
+index 0a46f4c..5350fd5 100644
+--- a/Power.cpp
++++ b/Power.cpp
+@@ -47,6 +47,8 @@
+ #include <android-base/logging.h>
+ #include <android/binder_manager.h>
+ #include <android/binder_process.h>
++#include <atomic>
++#include <unistd.h>
+ 
+ using ::aidl::android::hardware::common::fmq::MQDescriptor;
+ using ::aidl::android::hardware::common::fmq::SynchronizedReadWrite;
+@@ -71,6 +73,103 @@ extern bool isDeviceSpecificModeSupported(Mode type, bool* _aidl_return);
+ extern bool setDeviceSpecificMode(Mode type, bool enabled);
+ #endif
+ 
++namespace {
++
++constexpr const char* kTouchFeatureService =
++        "vendor.xiaomi.hw.touchfeature.ITouchFeature/default";
++constexpr const char* kTouchFeatureDescriptor =
++        "vendor.xiaomi.hw.touchfeature.ITouchFeature";
++constexpr int32_t kTouchIdMain = 0;
++constexpr int32_t kTouchModeDoubleTap = 14;
++constexpr transaction_code_t kTransactionSetModeValue = FIRST_CALL_TRANSACTION + 8;
++
++std::atomic<bool> gDoubleTapEnabled{false};
++
++void* noopOnCreate(void* args) {
++    return args;
++}
++
++void noopOnDestroy(void* /* userData */) {}
++
++binder_status_t noopOnTransact(AIBinder* /* binder */, transaction_code_t /* code */,
++                               const AParcel* /* in */, AParcel* /* out */) {
++    return STATUS_UNKNOWN_TRANSACTION;
++}
++
++bool setTouchFeatureMode(int32_t touchId, int32_t mode, int32_t value) {
++    static AIBinder_Class* touchFeatureClass = AIBinder_Class_define(
++            kTouchFeatureDescriptor, noopOnCreate, noopOnDestroy, noopOnTransact);
++    if (!touchFeatureClass) {
++        LOG(ERROR) << "Failed to define TouchFeature AIBinder class";
++        return false;
++    }
++
++    AIBinder* binder = AServiceManager_checkService(kTouchFeatureService);
++    if (!binder && AServiceManager_isDeclared(kTouchFeatureService)) {
++        binder = AServiceManager_waitForService(kTouchFeatureService);
++    }
++    if (!binder) {
++        LOG(WARNING) << "TouchFeature service unavailable: " << kTouchFeatureService;
++        return false;
++    }
++
++    bool ok = false;
++    AParcel* in = nullptr;
++    AParcel* out = nullptr;
++    if (!AIBinder_associateClass(binder, touchFeatureClass)) {
++        LOG(ERROR) << "Failed to associate TouchFeature binder class";
++        goto cleanup;
++    }
++
++    if (AIBinder_prepareTransaction(binder, &in) != STATUS_OK) {
++        LOG(ERROR) << "Failed to prepare TouchFeature transaction";
++        goto cleanup;
++    }
++    if (AParcel_writeInt32(in, touchId) != STATUS_OK ||
++        AParcel_writeInt32(in, mode) != STATUS_OK ||
++        AParcel_writeInt32(in, value) != STATUS_OK) {
++        LOG(ERROR) << "Failed to marshal TouchFeature setModeValue args";
++        AParcel_delete(in);
++        goto cleanup;
++    }
++
++    // AIBinder_transact takes ownership of `in` even on failure.
++    if (AIBinder_transact(binder, kTransactionSetModeValue, &in, &out, 0) != STATUS_OK) {
++        LOG(ERROR) << "TouchFeature setModeValue(" << touchId << ", " << mode << ", " << value
++                   << ") transact failed";
++        goto cleanup;
++    }
++
++    if (out) {
++        int32_t exception = -1;
++        if (AParcel_readInt32(out, &exception) == STATUS_OK && exception == 0) {
++            ok = true;
++        } else {
++            LOG(ERROR) << "TouchFeature setModeValue(" << touchId << ", " << mode << ", " << value
++                       << ") binder exception=" << exception;
++        }
++    }
++
++cleanup:
++    if (out) {
++        AParcel_delete(out);
++    }
++    AIBinder_decStrong(binder);
++    return ok;
++}
++
++void applyDoubleTapMode(bool enabled) {
++#ifdef TAP_TO_WAKE_NODE
++    if (access(TAP_TO_WAKE_NODE, W_OK) == 0 &&
++        ::android::base::WriteStringToFile(enabled ? "1" : "0", TAP_TO_WAKE_NODE, true)) {
++        return;
++    }
++#endif
++    setTouchFeatureMode(kTouchIdMain, kTouchModeDoubleTap, enabled ? 1 : 0);
++}
++
++}  // namespace
++
+ void setInteractive(bool interactive) {
+     set_interactive(interactive ? 1 : 0);
+ }
+@@ -85,7 +184,8 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
+     switch (type) {
+ #ifdef TAP_TO_WAKE_NODE
+         case Mode::DOUBLE_TAP_TO_WAKE:
+-            ::android::base::WriteStringToFile(enabled ? "1" : "0", TAP_TO_WAKE_NODE, true);
++            gDoubleTapEnabled.store(enabled, std::memory_order_relaxed);
++            applyDoubleTapMode(enabled);
+             break;
+ #else
+         case Mode::DOUBLE_TAP_TO_WAKE:
+@@ -109,6 +209,11 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
+             break;
+         case Mode::INTERACTIVE:
+             setInteractive(enabled);
++#ifdef TAP_TO_WAKE_NODE
++            if (gDoubleTapEnabled.load(std::memory_order_relaxed)) {
++                applyDoubleTapMode(true);
++            }
++#endif
+             break;
+         case Mode::SUSTAINED_PERFORMANCE:
+         case Mode::FIXED_PERFORMANCE:

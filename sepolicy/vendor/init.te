@@ -1,0 +1,4 @@
+# Allow init in recovery to boot ADSP via boot_adsp/ssr for charging
+recovery_only(`
+allow init vendor_sysfs_adsp_ssr:file w_file_perms;
+')

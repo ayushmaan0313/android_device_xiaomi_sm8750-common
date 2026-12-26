@@ -1,0 +1,73 @@
+diff --git a/res/values/lunaris_strings.xml b/res/values/lunaris_strings.xml
+index d734c826ccc..4b89bbfd0ac 100644
+--- a/res/values/lunaris_strings.xml
++++ b/res/values/lunaris_strings.xml
+@@ -447,4 +447,8 @@
+     <!-- Backup -->
+     <string name="local_app_backup_restore_title">Local app backup and restore</string>
+     <string name="local_app_backup_restore_summary">Save APKs and app data as normal tar archives in internal storage</string>
++
++    <!-- Bypass charging -->
++    <string name="bypass_charge_manual_title">Bypass charging</string>
++    <string name="bypass_charge_manual_summary">Route power directly to the system when plugged in to avoid charging and heating the battery</string>
+ </resources>
+diff --git a/res/xml/power_usage_summary.xml b/res/xml/power_usage_summary.xml
+index 8cb3e9ae6e7..bb29776c9ac 100644
+--- a/res/xml/power_usage_summary.xml
++++ b/res/xml/power_usage_summary.xml
+@@ -99,6 +99,14 @@
+ 
+     <com.android.settingslib.widget.UntitledPreferenceCategory
+         android:key="charging_category">
++        <!-- Bypass charging -->
++        <SwitchPreferenceCompat
++            android:key="bypass_charge_manual"
++            android:title="@string/bypass_charge_manual_title"
++            android:summary="@string/bypass_charge_manual_summary"
++            settings:controller="com.android.settings.fuelgauge.BypassChargePreferenceController"
++            settings:requiresService="lineagehealth" />
++
+         <!-- Charging control -->
+         <lineageos.preference.LineagePartsPreference
+             android:key="charging_control"
+diff --git a/src/com/android/settings/network/telephony/EnabledNetworkModePreferenceController.java b/src/com/android/settings/network/telephony/EnabledNetworkModePreferenceController.java
+index 932897ec20d..e6d3a0c62e2 100644
+--- a/src/com/android/settings/network/telephony/EnabledNetworkModePreferenceController.java
++++ b/src/com/android/settings/network/telephony/EnabledNetworkModePreferenceController.java
+@@ -538,6 +538,36 @@ public class EnabledNetworkModePreferenceController extends
+                         throw new IllegalArgumentException("Not supported ui options format.");
+                 }
+             });
++
++            // Append additional preferred network modes so all radio options are selectable.
++            final int[] extraModes = new int[] {
++                    TelephonyManager.NETWORK_MODE_NR_ONLY,
++                    TelephonyManager.NETWORK_MODE_NR_LTE,
++                    TelephonyManager.NETWORK_MODE_NR_LTE_GSM_WCDMA,
++                    TelephonyManager.NETWORK_MODE_NR_LTE_WCDMA,
++                    TelephonyManager.NETWORK_MODE_NR_LTE_CDMA_EVDO_GSM_WCDMA,
++                    TelephonyManager.NETWORK_MODE_LTE_ONLY,
++                    TelephonyManager.NETWORK_MODE_LTE_WCDMA,
++                    TelephonyManager.NETWORK_MODE_LTE_GSM_WCDMA,
++                    TelephonyManager.NETWORK_MODE_LTE_CDMA_EVDO_GSM_WCDMA,
++                    TelephonyManager.NETWORK_MODE_WCDMA_ONLY,
++                    TelephonyManager.NETWORK_MODE_GSM_UMTS,
++                    TelephonyManager.NETWORK_MODE_GSM_ONLY,
++                    TelephonyManager.NETWORK_MODE_CDMA_EVDO,
++            };
++            final String[] allChoices =
++                    mContext.getResources().getStringArray(R.array.preferred_network_mode_choices);
++            final String[] allValues =
++                    mContext.getResources().getStringArray(R.array.preferred_network_mode_values);
++            for (int mode : extraModes) {
++                if (mEntriesValue.contains(mode)) continue;
++                for (int i = 0; i < allValues.length && i < allChoices.length; i++) {
++                    if (Integer.parseInt(allValues[i]) == mode) {
++                        addCustomEntry(allChoices[i], mode);
++                        break;
++                    }
++                }
++            }
+         }
+ 
+         private int getPreferredNetworkMode() {
